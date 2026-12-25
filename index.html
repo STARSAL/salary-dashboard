@@ -1,0 +1,744 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Живой дашборд вакансий и инфляции</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:16px;line-height:1.45}
+.wrap{width:min(1680px,97vw);margin:0 auto}
+.hero{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:24px;border-radius:14px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:22px}.hero p{margin:0;color:#cbd5e1;font-size:13px}
+.card{background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;padding:16px;border-radius:12px;border:1px solid #e2e8f0}
+.kpi small{color:#64748b;font-size:11px;text-transform:uppercase;font-weight:700}
+.kpi b{display:block;font-size:21px;margin:4px 0}.kpi span{font-size:12px;color:#059669;font-weight:600}
+.search{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.search input{flex:1;min-width:240px;padding:10px 14px;border:1px solid #94a3b8;border-radius:8px;font-size:15px}
+.search select{padding:10px 12px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;font-weight:600;background:#f8fafc}
+.search button{padding:10px 18px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.bar-row{display:grid;grid-template-columns:230px 1fr 130px;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}
+.track{background:#e2e8f0;height:26px;border-radius:6px;overflow:hidden;display:flex;color:#fff;font-size:11px;font-weight:700}
+.b-net{background:#10b981;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden}
+.b-tax{background:#ef4444;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.twrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#f8fafc;color:#334155}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sec td{background:#eff6ff;color:#1e40af;font-weight:700;font-size:11px;text-transform:uppercase}
+.grn td{background:#ecfdf5;color:#065f46;font-weight:700;border-top:2px solid #10b981;border-bottom:2px solid #10b981}
+.red td{background:#fef2f2;color:#991b1b;font-weight:600}
+.note{font-size:12px;color:#64748b;background:#f8fafc;padding:12px;border-radius:8px;border-left:4px solid #2563eb;margin-top:12px}
+.hintbar{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:13px}
+.selbar{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px 14px;border-radius:10px;margin-bottom:16px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.selbar button{margin-left:auto;background:#92400e;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #e2e8f0;cursor:pointer;border-radius:8px}
+.vrow:hover{background:#f8fafc}
+.vrow.sel{background:#eff6ff;box-shadow:inset 0 0 0 2px #2563eb}
+.vnum{color:#94a3b8;font-size:12px;margin-right:6px}
+.vmeta{font-size:12px;color:#64748b;padding-left:22px}
+.vsal{font-weight:700;color:#059669;white-space:nowrap;text-align:right}
+.vpick{font-size:11px;color:#2563eb;font-weight:700;text-align:right;white-space:nowrap}
+.vrow.sel .vpick{color:#1e40af}
+@media(min-width:1750px){.vlist{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start}}
+.par{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px}
+.par label{display:flex;gap:6px;align-items:center;font-weight:600;color:#334155}
+.par input{width:90px;padding:6px 8px;border:1px solid #94a3b8;border-radius:6px;font-size:13px}
+.par .hint{color:#64748b;font-size:12px}
+.vtag{font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.vtag.arch{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.vtag.now{background:#ecfdf5;color:#065f46;border:1px solid #10b981}
+.cfwrap{display:flex;gap:2px;height:120px;margin:12px 0 4px;background:linear-gradient(#cbd5e1,#cbd5e1) center/100% 1px no-repeat}
+.cfcol{flex:1;position:relative}
+.cfcol i{position:absolute;left:1px;right:1px;display:block;border-radius:2px 2px 0 0}
+.cfcol i.pos{bottom:50%;background:#10b981}
+.cfcol i.neg{top:50%;background:#ef4444;border-radius:0 0 2px 2px}
+.cflbls{display:flex;gap:2px;font-size:9px;color:#94a3b8}
+.cflbls span{flex:1;text-align:center}
+.par select{padding:6px 8px;border:1px solid #94a3b8;border-radius:6px;font-size:13px}
+.loadmsg{text-align:center;padding:30px;color:#64748b}
+a{color:#2563eb;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+.col{min-width:0}
+.sect-head{font-size:12px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.4px;margin:0 0 8px}
+details.note summary{cursor:pointer;font-weight:700;color:#1e40af}
+details.note[open] summary{margin-bottom:6px}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+@media(max-width:680px){
+  body{padding:8px}.wrap{width:100%}.hero{padding:18px 16px}.hero h1{font-size:19px}
+  .card{padding:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+  .kpi{padding:12px}.kpi b{font-size:18px}.search{gap:8px}
+  .search input,.search select,.search button{width:100%;min-width:0;flex:1 1 100%}
+  .par{gap:10px;align-items:stretch}.par label{flex:1 1 100%;justify-content:space-between}
+  .par label input,.par label select{max-width:42%;min-width:90px}
+  .bar-row{grid-template-columns:1fr;gap:4px}.track{height:22px}
+  th,td{padding:7px 8px;font-size:11px}.vrow{align-items:flex-start}.vsal{text-align:left;margin-left:24px}
+  .selbar{align-items:flex-start}.selbar button{margin-left:0;width:100%}
+}
+.search-help{font-size:12px;color:#64748b;margin:-3px 0 12px;padding:0 2px}
+button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.vrow:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+button{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+:root{color-scheme:light}
+body{padding:clamp(8px,1.4vw,18px);overflow-x:hidden}
+.wrap{width:min(1680px,100%)}
+.card,.kpi,.col{min-width:0}
+.search input,.search select,.search button,.par input,.par select,.par button{min-height:40px}
+.search input{min-width:0}
+.search button,.secondary-btn,.loadmore{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;white-space:normal}
+.secondary-btn{background:#e2e8f0;color:#334155}
+.search button:hover,.secondary-btn:hover,.loadmore:hover{filter:brightness(.96)}
+.search .clear-city{background:#e2e8f0;color:#334155;flex:0 0 auto}
+.search-help{line-height:1.55}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.kpi{overflow-wrap:anywhere}
+.kpi b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cols{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.vrow>div{min-width:0;overflow-wrap:anywhere}
+.vrow:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.vmeta{overflow-wrap:anywhere}
+.loadmore-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 4px 2px}
+.loadmore{background:#0f766e;color:#fff}
+.loadmore:disabled{opacity:.55;cursor:wait}
+.api-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:#64748b;margin:8px 0 12px}
+.api-pill{border-radius:999px;padding:4px 9px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+.status-ok{border-left-color:#059669!important}
+.status-warn{border-left-color:#d97706!important}
+.empty-state{padding:14px;color:#64748b;background:#f8fafc;border-radius:8px}
+.vac-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.vac-actions button{background:#e2e8f0;color:#334155;border:0;border-radius:7px;padding:7px 10px;font-weight:700;cursor:pointer}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){
+  body{padding:7px}.wrap{width:100%}.hero{padding:17px 14px}.hero h1{font-size:18px;line-height:1.25}
+  .card{padding:12px;margin-bottom:10px}.card h2{font-size:15px;line-height:1.35}
+  .search{display:flex;flex-direction:column;gap:7px}.search input,.search select,.search button{width:100%;min-width:0;flex:1 1 auto}
+  .par{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
+  .par label{justify-content:space-between;gap:8px;min-width:0}.par label input,.par label select{width:42%;max-width:48%;min-width:88px}
+  .par .hint{line-height:1.5}.par details{min-width:0}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kpi{padding:10px}.kpi small{font-size:10px}.kpi b{font-size:16px}.kpi span{font-size:11px}
+  .bar-row{grid-template-columns:minmax(0,1fr);gap:4px}.track{height:22px}.r{text-align:left}
+  .vrow{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px 7px}.vsal{text-align:left;margin-left:24px}.vpick{text-align:left;margin-left:24px}
+  .selbar{align-items:flex-start}.selbar button{margin-left:0;width:100%}
+  .cfwrap{height:90px}.cflbls{font-size:8px}
+  th,td{padding:7px 8px;font-size:11px}.twrap{max-width:100%}
+}
+@media(max-width:360px){.kpis{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="hero"><h1>Живой карьерно-налоговый дашборд: <span id="heroYears">2025 — 2026 — 2027</span></h1>
+<p>Рынок вакансий → зарплата на руки → налоги и стоимость сотрудника → окупаемость найма. Выберите профессию, лимит и город; клик по вакансии пересчитает весь дашборд.</p></div>
+<div class="card">
+  <div class="search">
+    <input id="q" placeholder="Введите любую вакансию (например: Аналитик 1С, Главный бухгалтер, Механик)...">
+    <select id="lim" onchange="reloadCurrent()" aria-label="Количество вакансий" title="Ровно столько записей запрашивается за один API-запрос. Можно последовательно загрузить следующие страницы тем же размером.">
+      <option value="5" selected>Взять 5 вакансий</option>
+      <option value="10">Взять 10 вакансий</option>
+      <option value="25">Взять 25 вакансий</option>
+      <option value="50">Взять 50 вакансий</option>
+      <option value="100">Взять 100 вакансий</option>
+    </select>
+    <input id="pCity" type="search" list="cityHints" aria-label="Фильтр по городу или региону" placeholder="Город или регион: Казань, Москва, Татарстан..." style="flex:1 1 340px;min-width:260px" oninput="applyCityFilter()" title="Фильтр по городу/региону в адресах уже загруженных вакансий. Чтобы расширить поиск, загрузите следующую страницу.">
+    <button class="clear-city secondary-btn" type="button" onclick="clearCity()" title="Показать все города среди загруженных вакансий">Все города</button>
+    <datalist id="cityHints">
+      <option value="Москва"></option><option value="Санкт-Петербург"></option><option value="Казань"></option>
+      <option value="Екатеринбург"></option><option value="Новосибирск"></option><option value="Нижний Новгород"></option>
+      <option value="Самара"></option><option value="Ростов-на-Дону"></option><option value="Краснодар"></option>
+      <option value="Уфа"></option><option value="Пермь"></option><option value="Татарстан"></option>
+      <option value="Московская область"></option><option value="Ленинградская область"></option>
+    </datalist>
+    <button onclick="searchCustom()">Проверить вакансию</button>
+    <button id="liveBtn" onclick="liveButton()" style="background:#0f766e" title="Принудительно запросить свежие данные. Таймаут — до 18 секунд на один способ подключения; при блокировке CORS используется резервный маршрут.">⟳ Живые данные</button>
+  </div>
+  <div class="search-help">Это один автономный HTML-файл: откройте index.html двойным щелчком, Python и локальный сервер не нужны. Данные запрашиваются после выбора профессии или нажатия «Живые данные». Лимит — точное число записей в каждом запросе к API (5–100); «Загрузить ещё» получает следующую страницу тем же лимитом. Город фильтруется по адресам уже загруженных записей.</div>
+  <div class="chips" id="chips"></div>
+<div class="note" id="bbadge" style="display:none"></div>
+  <div class="par">
+    <label title="Годовая инфляция: на неё пересчитываются строки «в ценах» и ретро-оценка базового года">Инфляция, % <input type="number" id="pInf" step="0.1" min="0" max="100" value="7.82" onchange="onParams()"></label>
+    <label title="На сколько процентов рынок поднимает ЗП к будущему году относительно текущих предложений">Рост ЗП к будущему году, % <input type="number" id="pGr" step="0.1" min="0" max="100" value="4.5" onchange="onParams()"></label>
+    <label title="Сколько выручки приносят сотруднику в месяц для компании; чистая вклад-маржа считается автоматически: выработка минус полная стоимость сотрудника со взносами">Выработка сотрудника в месяц (выручка для компании), ₽ <input type="number" id="pRev" step="10000" min="0" value="450000" onchange="onParams()"></label>
+    <label title="За сколько месяцев сотрудник выходит на полную выработку; в первые месяцы выработка — пропорционально">Разгон до нормы, мес. <input type="number" id="pRamp" step="1" min="0" max="24" value="3" onchange="onParams()"></label>
+    <label title="Разовые затраты: подбор, онбординг, простой вакансии. Пусто = 1,5 месячного gross">Затраты на найм и разгон, ₽ <input type="number" id="pHire" step="10000" min="0" placeholder="1,5 gross" onchange="onParams()"></label>
+    <label title="Альтернативная доходность капитала: под какую ставку сегодня можно вложить те же деньги (вклад/ключевая)">Ставка дисконта, % <input type="number" id="pDisc" step="0.5" min="0" max="100" value="16" onchange="onParams()"></label>
+    <label title="Щит 25%: расходы на сотрудника уменьшают базу по прибыли. Выберите 0%, если компания убыточна или на УСН">Налог на прибыль <select id="pTax" onchange="onParams()"><option value="25" selected>есть прибыль (щит 25%)</option><option value="0">убыток или УСН (без щита)</option></select></label>
+    <label title="Тариф зависит от класса профессионального риска работодателя. 0,2% — минимальная ориентировочная ставка; проверьте свой тариф в СФР.">Травматизм, % <input type="number" id="pInj" step="0.1" min="0" max="8.5" value="0.2" onchange="onParams()"></label>
+    <button type="button" class="secondary-btn" onclick="resetParams()" title="Вернуть исходные параметры модели">↺ Сбросить параметры</button>
+    <label title="Какой год считать «текущим»: в таблице и прогнозе это (год−1) — ретро, (год) — факт, (год+1) — прогноз. Пусто = реальный текущий год. Статутные базы взносов и курсы валют привязаны к реальным 2025–2027 гг.; блок «Что предлагает рынок» — всегда по фактическим датам объявлений">Текущий год <input type="number" id="pYear" step="1" min="2020" max="2100" placeholder="авто" onchange="onParams()"></label>
+    <span class="hint">Параметры пересчитывают прошлое/будущее и строки «в ценах» во всём дашборде</span>
+    <details style="flex-basis:100%"><summary style="cursor:pointer;font-weight:700;color:#1e40af">Подробнее о формулах и налогах</summary><span class="hint" style="display:block;margin-top:6px">Что за суммы в экономике найма: «выработка ₽/мес» — выручка для компании; чистая вклад-маржа считается автоматически как выработка − полная стоимость сотрудника со взносами (зарплата не вычитается дважды); «разгон, мес.» — сколько месяцев он выходит на полную выработку; «затраты на найм, ₽» — подбор + онбординг + простой вакансии (пусто = 1,5 месячного gross); «ставка дисконта, %» — альтернативная доходность капитала; NPV и ROI — за 36 месяцев. Все суммы — номинальные ₽, если не помечено «в ценах».</span></details>
+  </div>
+</div>
+<div id="app"><div class="empty-state" role="status" aria-live="polite">Выберите профессию из списка выше или введите название вакансии и нажмите «Проверить вакансию», чтобы загрузить данные. Автоматическая загрузка при открытии страницы не выполняется.</div></div>
+</div><script>
+'use strict';
+
+// Настройки и состояние дашборда
+const PRESETS = ["Программист 1С", "Инженер-конструктор", "Главный энергетик", "Врач-хирург", "Токарь"];
+const API_BASE = 'http://opendata.trudvsem.ru/api/v1/vacancies'; // официальный протокол API — HTTP GET
+const CACHE_TTL = 5 * 60 * 1000;
+const STALE_CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // локальная копия последней удачной загрузки
+const CACHE_STORAGE_PREFIX = 'trudvsem_dashboard_v3:';
+const CACHE = new Map();
+const LIM = {2025:2759000, 2026:2979000, 2027:3311000}; // единая предельная база по годам
+const INF = [1.0, 1.0782, 1.0782 * 1.045];
+const WAGE_G_HIST = 8.5;
+const USD = [83.21, 82.33, 82.33];
+const EUR = [93.15, 88.0125, 88.0125];
+
+let current = PRESETS[0];
+let DATA = null;
+let SEL_KEY = null;
+let REQ = 0;
+let RAW_ITEMS = [];
+let API_TOTAL = null;
+let NEXT_OFFSET = 0; // offset — номер страницы с нуля: 0 = первая страница
+let HAS_MORE = false;
+let PAGE_SIZE = 5;
+let PAGES_LOADED = 0;
+let LAST_SRC = '';
+let LAST_FETCHED_AT = null;
+let ACTIVE_CONTROLLER = null;
+let PAGE_ERROR = ''; // Ошибка следующей страницы не должна стирать уже загруженные вакансии.
+let FETCH_ERROR = ''; // Ошибка первой загрузки.
+let STALE_NOTE = ''; // Уведомление, если показан ранее сохранённый снимок.
+
+const pYear = () => {
+  const v = parseInt(document.getElementById('pYear').value, 10);
+  return Number.isFinite(v) && v >= 2000 && v <= 2100 ? v : new Date().getFullYear();
+};
+const yLab = i => (pYear() - 1 + i) + ' год';
+const num = (n, fallback=0) => Number.isFinite(Number(n)) ? Number(n) : fallback;
+const f = n => Math.round(num(n)).toLocaleString('ru-RU') + ' ₽';
+const f2 = n => num(n).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₽';
+const pc = n => num(n).toFixed(1).replace('.', ',') + '%';
+const mln = n => (num(n) / 1000000).toFixed(2).replace('.', ',') + ' млн';
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const sgn = x => (x >= 0 ? '+' : '−') + Math.abs(num(x)).toFixed(1).replace('.', ',') + '%';
+const clamp = (v, min, max, fallback) => Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+const pInf = () => clamp(parseFloat(document.getElementById('pInf').value), 0, 100, 7.82);
+const pGr = () => clamp(parseFloat(document.getElementById('pGr').value), 0, 100, 4.5);
+const gp = () => pGr().toFixed(1).replace('.', ',');
+const pNum = (id, d, min=0, max=Number.MAX_SAFE_INTEGER) => clamp(parseFloat(document.getElementById(id).value), min, max, d);
+const pRev = () => pNum('pRev', 450000, 0, 1000000000);
+const pRamp = () => pNum('pRamp', 3, 0, 24);
+const pDisc = () => pNum('pDisc', 16, 0, 100);
+const pTax = () => pNum('pTax', 25, 0, 25);
+const pInj = () => pNum('pInj', .2, 0, 8.5);
+// Пустое поле = условные 1,5 месячного gross; явно введённый ноль действительно равен нулю.
+const pHire = base => {
+  const raw = document.getElementById('pHire').value.trim();
+  if (raw === '') return 1.5 * base;
+  const v = Number(raw);
+  return Number.isFinite(v) && v >= 0 ? v : 1.5 * base;
+};
+
+function drawChips() {
+  const names = Array.from(new Set(PRESETS.concat(current && !PRESETS.includes(current) ? [current] : [])));
+  document.getElementById('chips').innerHTML = names.map(name =>
+    `<button type="button" class="chip ${name === current ? 'active' : ''}" data-name="${esc(name)}">${esc(name)}</button>`
+  ).join('');
+}
+
+function normalizePlace(value) {
+  return String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/[\s.,;:()№\-]+/g,' ').trim();
+}
+function moneyValue(value) {
+  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : 0;
+  if (value === null || value === undefined || value === '') return 0;
+  const normalized = String(value).replace(/[\u00a0\s]/g,'').replace(',', '.').replace(/[^0-9.\-]/g,'');
+  const n = Number(normalized);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function pickText(value) {
+  if (typeof value === 'string' || typeof value === 'number') return String(value).trim();
+  if (Array.isArray(value)) return value.map(pickText).filter(Boolean).join('; ');
+  if (value && typeof value === 'object') {
+    return ['location','city','address','name','value','settlement','municipality'].map(k => pickText(value[k])).filter(Boolean).join(', ');
+  }
+  return '';
+}
+function parseVacancy(item, query) {
+  const v = item && item.vacancy ? item.vacancy : item;
+  if (!v || typeof v !== 'object') return null;
+  const sMin = moneyValue(v.salary_min);
+  const sMax = moneyValue(v.salary_max);
+  // Не отбрасываем вакансии без указанной зарплаты: они нужны для честного счётчика совпадений по городу.
+  const salary = Math.round(sMin && sMax ? (sMin + sMax) / 2 : (sMin || sMax));
+  const date = String(v['creation-date'] || v.creation_date || v.date || '').slice(0,10);
+  const yearMatch = date.match(/^(\d{4})/);
+  const year = yearMatch ? Number(yearMatch[1]) : new Date().getFullYear();
+  const addressRaw = v.addresses && v.addresses.address !== undefined ? v.addresses.address : (v.address || v.location || '');
+  const location = pickText(addressRaw);
+  const region = pickText(v.region) || pickText(v.region_name) || 'РФ';
+  const title = pickText(v['job-name'] || v.job_name || v.profession) || query;
+  const company = pickText(v.company) || pickText(v.company_name) || 'Работодатель';
+  const rawUrl = String(v.vac_url || v.url || '');
+  const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : '#';
+  const rawId = v.id || v.vacancy_id || v['vacancy-id'] || v.vacancyId || rawUrl || `${title}|${company}|${date}|${salary}`;
+  return {key:String(rawId), title, comp:company, reg:region, loc:location, sal:salary, url, date, year};
+}
+function unwrapVacancies(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('API вернул пустой или неверный ответ');
+  if (raw.status !== undefined && String(raw.status) !== '200') {
+    const message = raw.meta && (raw.meta.error || raw.meta.message);
+    throw new Error('API status ' + raw.status + (message ? ': ' + message : ''));
+  }
+  const container = raw.results && raw.results.vacancies;
+  if (Array.isArray(container)) return container;
+  if (container && typeof container === 'object') return [container];
+  if (Array.isArray(raw.vacancies)) return raw.vacancies;
+  // На пустой странице API может вернуть results:{} без массива vacancies.
+  // При status=200 это означает пустую страницу, а не сетевую ошибку.
+  if (raw.results && typeof raw.results === 'object' && !Array.isArray(raw.results)
+      && !Object.prototype.hasOwnProperty.call(raw.results, 'vacancies')) return [];
+  throw new Error('В ответе API нет списка results.vacancies');
+}
+function medOf(values) {
+  if (!values.length) return 0;
+  const v = values.slice().sort((a,b)=>a-b), n=v.length;
+  return n % 2 ? v[(n-1)/2] : (v[n/2-1] + v[n/2]) / 2;
+}
+function getFilteredVacancies() {
+  const q = normalizePlace(document.getElementById('pCity').value);
+  const parsed = RAW_ITEMS.map(x => parseVacancy(x, current)).filter(Boolean);
+  const deduped = Array.from(new Map(parsed.map(v => [v.key,v])).values());
+  return q ? deduped.filter(v => normalizePlace(v.reg + ' ' + v.loc).includes(q)) : deduped;
+}
+function buildData() {
+  const pool = getFilteredVacancies();
+  const allPaid = pool.filter(v => v.sal > 0);
+  const years = allPaid.map(v=>v.year).filter(y=>y>0);
+  const marketYear = years.length ? Math.max(...years) : new Date().getFullYear();
+  const latest = allPaid.filter(v=>v.year===marketYear).sort((a,b)=>b.sal-a.sal);
+  const archive = allPaid.filter(v=>v.year<marketYear).map(v=>v.sal);
+  const currentMedian = latest.length ? Math.round(medOf(latest.map(v=>v.sal))) : (allPaid.length ? Math.round(medOf(allPaid.map(v=>v.sal))) : 100000);
+  return {
+    name:current, count:latest.length, city:document.getElementById('pCity').value.trim(),
+    s:[Math.round(currentMedian/1.0782),currentMedian,Math.round(currentMedian*1.045)],
+    links:latest, hist:{year:marketYear,past_n:archive.length,past_med:archive.length?Math.round(medOf(archive)):0,now_n:latest.length,now_med:latest.length?Math.round(medOf(latest.map(v=>v.sal))):0},
+    fetched:RAW_ITEMS.length, matched:pool.length, paid:allPaid.length, totalAvailable:API_TOTAL, requestedLimit:PAGE_SIZE,
+    pagesLoaded:PAGES_LOADED, nextOffset:NEXT_OFFSET, hasMore:HAS_MORE,
+    oldOnly:allPaid.length>0 && marketYear<new Date().getFullYear(), base:RAW_ITEMS.length===0, salaryFallback:RAW_ITEMS.length>0 && allPaid.length===0,
+    baselineFromArchive:allPaid.length>0 && marketYear<new Date().getFullYear()
+  };
+}
+function updateCityHints() {
+  const list = document.getElementById('cityHints');
+  if (!list) return;
+  const fixed = ['Москва','Санкт-Петербург','Казань','Екатеринбург','Новосибирск','Нижний Новгород','Самара','Ростов-на-Дону','Краснодар','Уфа','Пермь','Татарстан','Московская область','Ленинградская область'];
+  const actual = RAW_ITEMS.map(x => parseVacancy(x,current)).filter(Boolean)
+    .flatMap(v => [v.reg, v.loc])
+    .flatMap(value => String(value || '').split(/[,;|]/))
+    .map(value => value.trim()).filter(value => value.length >= 2 && value.length <= 70);
+  const unique = Array.from(new Map(fixed.concat(actual).map(x => [normalizePlace(x),x])).values()).slice(0,120);
+  list.innerHTML = unique.map(value => `<option value="${esc(value)}"></option>`).join('');
+}
+function clearCity() {
+  document.getElementById('pCity').value = '';
+  applyCityFilter();
+}
+function applyCityFilter() {
+  SEL_KEY = null;
+  DATA = buildData();
+  renderBBadge();
+  renderAll();
+}
+
+function setProg(message) {
+  const el = document.getElementById('prog');
+  if (el) el.textContent = message;
+}
+async function fetchOnce(url, label, timeoutMs=45000) {
+  const ctrl = new AbortController();
+  ACTIVE_CONTROLLER = ctrl;
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {'Accept':'application/json'},
+      signal: ctrl.signal,
+      cache: 'no-store',
+      mode: 'cors',
+      credentials: 'omit'
+    });
+    if (!response.ok) {
+      let detail = '';
+      try { detail = (await response.text()).slice(0, 240); } catch (_) {}
+      throw new Error((label || 'Источник') + ': HTTP ' + response.status + (detail ? ' — ' + detail : ''));
+    }
+    const text = await response.text();
+    let body;
+    try { body = JSON.parse(text); }
+    catch (_) { throw new Error((label || 'Источник') + ': ответ не является JSON.'); }
+    return body;
+  } catch (error) {
+    if (error && error.name === 'AbortError') {
+      throw new Error((label || 'Источник') + ': превышено ожидание ' + Math.round(timeoutMs/1000) + ' секунд.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    if (ACTIVE_CONTROLLER === ctrl) ACTIVE_CONTROLLER = null;
+  }
+}
+function makeApiUrl(name, limit, offset) {
+  const params = new URLSearchParams({text:String(name), limit:String(limit)});
+  // Первый запрос — без offset (эквивалент offset=0); последующие — страницы 1, 2, 3...
+  if (Number(offset) > 0) params.set('offset', String(offset));
+  return API_BASE + '?' + params.toString();
+}
+function parseTotal(raw) {
+  const value = raw && raw.meta ? Number(raw.meta.total) : NaN;
+  return Number.isFinite(value) ? value : null;
+}
+async function fetchApi(name, limit, offset, requestId, force=false) {
+  const target = makeApiUrl(name, limit, offset);
+  // cors.dev принимает полный публичный URL после домена; целевой URL кодировать не нужно.
+  // Бесплатный маршрут поддерживает GET без ключа и запросы со страниц file://.
+  const chain = [
+    {label:'официальный API «Работа России» (HTTP)', url:target, timeout:45000},
+    {label:'резервный CORS-маршрут cors.dev', url:'https://proxy.cors.dev/'+target, timeout:32000}
+  ];
+  const errors = [];
+  for (let i=0; i<chain.length; i++) {
+    if (requestId !== undefined && requestId !== REQ) throw new Error('Запрос отменён: выбран новый поиск.');
+    const route = chain[i];
+    setProg(`Получение ${limit} вакансий • страница ${Number(offset)+1}. Способ ${i+1}/${chain.length}: ${route.label}…`);
+    try {
+      const raw = await fetchOnce(route.url, route.label, route.timeout);
+      if (requestId !== undefined && requestId !== REQ) throw new Error('Запрос отменён: выбран новый поиск.');
+      // trudvsem может вернуть HTTP 200 и при этом status=500 внутри JSON.
+      if (raw && raw.status !== undefined && String(raw.status) !== '200') {
+        const apiMessage = raw.meta && (raw.meta.error || raw.meta.message);
+        throw new Error('API «Работа России» вернул status '+raw.status+(apiMessage?': '+apiMessage:''));
+      }
+      const items = unwrapVacancies(raw);
+      return {items, total:parseTotal(raw), source:route.label};
+    } catch (error) {
+      if (requestId !== undefined && requestId !== REQ) throw error;
+      const message = String(error && error.message || error);
+      if (message.startsWith('API «Работа России» вернул status')) throw error;
+      errors.push(route.label+': '+message);
+    }
+  }
+  throw new Error('Не удалось получить вакансии. Проверены официальный HTTP API и резервный CORS-маршрут cors.dev. У cors.dev собственный предел ожидания 30 секунд. Детали: '+errors.join(' | '));
+}
+function cacheKey(name,limit){ return normalizePlace(name)+'|'+limit; }
+function storageKey(name,limit){ return CACHE_STORAGE_PREFIX + encodeURIComponent(cacheKey(name,limit)); }
+function getCacheEntry(name,limit){
+  const key=cacheKey(name,limit);
+  let hit=CACHE.get(key);
+  if(hit)return hit;
+  try{
+    const stored=localStorage.getItem(storageKey(name,limit));
+    if(stored){
+      const parsed=JSON.parse(stored);
+      if(parsed&&Array.isArray(parsed.items)&&Number.isFinite(Number(parsed.at))){hit=parsed;CACHE.set(key,hit);}
+    }
+  }catch(_){ /* localStorage may be unavailable for file:// pages or private mode */ }
+  return hit||null;
+}
+function applyCacheEntry(hit,source){
+  RAW_ITEMS=hit.items.slice();API_TOTAL=hit.total??null;NEXT_OFFSET=Number(hit.nextOffset)||0;
+  HAS_MORE=!!hit.hasMore;PAGES_LOADED=Number(hit.pages)||0;LAST_SRC=source;
+  LAST_FETCHED_AT=hit.fetchedAt?new Date(hit.fetchedAt):new Date(hit.at);
+}
+function saveCache(name,limit){
+  const entry={at:Date.now(),items:RAW_ITEMS.slice(),total:API_TOTAL,nextOffset:NEXT_OFFSET,
+    hasMore:HAS_MORE,pages:PAGES_LOADED,source:LAST_SRC,fetchedAt:LAST_FETCHED_AT?new Date(LAST_FETCHED_AT).toISOString():null};
+  const key=cacheKey(name,limit);CACHE.set(key,entry);
+  try{localStorage.setItem(storageKey(name,limit),JSON.stringify(entry));}
+  catch(_){ /* quota/private-mode: keep in-memory cache at least for this tab */ }
+}
+function readCache(name,limit){
+  const hit=getCacheEntry(name,limit);
+  if(!hit||Date.now()-hit.at>CACHE_TTL)return false;
+  applyCacheEntry(hit,'cache');return true;
+}
+function readStaleCache(name,limit){
+  const hit=getCacheEntry(name,limit);
+  if(!hit||Date.now()-hit.at>STALE_CACHE_TTL)return false;
+  applyCacheEntry(hit,'cache-stale');return true;
+}
+function showLoading(title) {
+  document.getElementById('app').innerHTML=`<div class="loadmsg">${esc(title)}<div id="prog" class="hint" style="margin-top:10px"></div></div>`;
+}
+async function selectRole(name, force=false) {
+  const query=String(name||'').trim();
+  if (!query) { document.getElementById('q').focus(); return; }
+  if (ACTIVE_CONTROLLER) ACTIVE_CONTROLLER.abort();
+  const my=++REQ;
+  current=query;
+  PAGE_ERROR='';FETCH_ERROR='';STALE_NOTE='';
+  document.getElementById('q').value=query;
+  SEL_KEY=null;RAW_ITEMS=[];API_TOTAL=null;NEXT_OFFSET=0;HAS_MORE=false;PAGES_LOADED=0;
+  PAGE_SIZE=Math.min(100,Math.max(1,parseInt(document.getElementById('lim').value,10)||5));
+  drawChips();
+  if (!force && readCache(query,PAGE_SIZE)) { updateCityHints();DATA=buildData();renderBBadge();renderAll();return; }
+  showLoading(`Загружаю ровно ${PAGE_SIZE} записей за запрос по «${query}»${document.getElementById('pCity').value.trim()?' — город отфильтруется по адресу':''}...`);
+  try { await requestPage(NEXT_OFFSET,my,true,force); }
+  catch(error){ if(my!==REQ)return; showError(error); }
+}
+async function requestPage(offset, requestId, firstPage=false, force=false) {
+  const button=document.getElementById('loadMoreBtn');
+  if(button) {button.disabled=true;button.textContent='Загружаю следующую страницу…';}
+  try {
+    const result=await fetchApi(current,PAGE_SIZE,offset,requestId,force);
+    if(requestId!==REQ)return;
+    if(firstPage)RAW_ITEMS=[];
+    PAGE_ERROR='';FETCH_ERROR='';STALE_NOTE='';
+    const existing=new Set(RAW_ITEMS.map((x,i)=>{
+      const v=x&&x.vacancy?x.vacancy:x;
+      return String((v&&(v.id||v.vacancy_id||v['vacancy-id']||v.vacancyId||v.vac_url))||'row-'+i);
+    }));
+    for(const item of result.items){
+      const v=item&&item.vacancy?item.vacancy:item;
+      const key=String((v&&(v.id||v.vacancy_id||v['vacancy-id']||v.vacancyId||v.vac_url))||`${current}|${RAW_ITEMS.length}|${result.items.indexOf(item)}`);
+      if(!existing.has(key)){RAW_ITEMS.push(item);existing.add(key);}
+    }
+    API_TOTAL=result.total;
+    PAGES_LOADED += 1;
+    const received=result.items.length;
+    NEXT_OFFSET=offset+1; // API использует offset как индекс страницы: 1, 2, 3...
+    HAS_MORE=received>=PAGE_SIZE && NEXT_OFFSET*PAGE_SIZE<10000 && (API_TOTAL===null || NEXT_OFFSET*PAGE_SIZE<API_TOTAL);
+    LAST_SRC=result.source;
+    LAST_FETCHED_AT=new Date();
+    updateCityHints();
+    saveCache(current,PAGE_SIZE);
+    DATA=buildData();
+    renderBBadge();renderAll();
+  } finally {
+    const b=document.getElementById('loadMoreBtn');
+    if(requestId===REQ && b) {b.disabled=false;b.textContent=`Загрузить ещё ${PAGE_SIZE} вакансий`}
+  }
+}
+async function loadMore() {
+  if(!HAS_MORE)return;
+  const my=REQ;
+  try { await requestPage(NEXT_OFFSET,my,false); }
+  catch(error){
+    if(my===REQ){
+      PAGE_ERROR=String((error&&error.message)||error);
+      DATA=buildData();
+      renderBBadge();
+      renderAll();
+    }
+  }
+}
+function reloadCurrent(){ selectRole(current); }
+function searchCustom(){ selectRole(document.getElementById('q').value); }
+function liveButton(){ selectRole(current || document.getElementById('q').value || PRESETS[0],true); }
+function showError(error){
+  const message=String((error&&error.message)||error);
+  // Сначала пробуем показать реальную прошлую выборку, сохранённую в этом браузере.
+  if(readStaleCache(current,PAGE_SIZE)){
+    FETCH_ERROR='';PAGE_ERROR='';
+    STALE_NOTE='Сейчас API недоступен. Показана последняя сохранённая выборка за '+(LAST_FETCHED_AT?new Date(LAST_FETCHED_AT).toLocaleString('ru-RU'):'неизвестное время')+'. Это не свежие данные.';
+    updateCityHints();DATA=buildData();renderBBadge();renderAll();return;
+  }
+  // Если сохранённых вакансий нет, оставляем рабочую демо-модель с честной маркировкой,
+  // а не выдаём условную зарплату за данные рынка.
+  FETCH_ERROR=message;PAGE_ERROR='';DATA=buildData();LAST_SRC='error';renderBBadge();renderAll();
+}
+function pickVac(key){SEL_KEY=String(key);renderAll();window.scrollTo({top:0,behavior:'smooth'});}
+function toMedian(){SEL_KEY=null;renderAll();}
+
+function ndflTax(income){
+  const bands=[{limit:2400000,rate:.13},{limit:5000000,rate:.15},{limit:20000000,rate:.18},{limit:50000000,rate:.20},{limit:Infinity,rate:.22}];
+  let left=Math.max(0,num(income)), previous=0, tax=0;
+  for(const band of bands){const taxable=Math.max(0,Math.min(left+previous,band.limit)-previous);tax+=taxable*band.rate;previous=band.limit;if(left<=0)break;left-=taxable;}
+  return tax;
+}
+function baseLimitForYear(year){
+  if(LIM[year]!==undefined)return LIM[year];
+  // Для годов вне опубликованного диапазона берём ближайшую известную базу и помечаем её как допущение.
+  return year<2025?LIM[2025]:LIM[2027];
+}
+function calc(s,year){
+  // Фиксированный месячный оклад выплачивается за 12 месяцев; отпускные — часть годового дохода, а не 13-я зарплата.
+  const gross=Math.max(0,s*12);
+  const ndfl=ndflTax(gross);
+  const net=gross-ndfl,mNet=net/12,realNet=mNet/INF[year-(pYear()-1)];
+  const baseLimit=baseLimitForYear(year);
+  const vzn=(gross<=baseLimit?gross*.30:baseLimit*.30+(gross-baseLimit)*.151)+gross*pInj()/100;
+  return {s,g:gross,vac:(s/29.3)*28,ndfl,net,mNet,realNet,vzn,tax:ndfl+vzn,cost:gross+vzn,baseLimit};
+}
+
+function econCalc(monthlyCost,revenue,ramp,hire,discount,taxPct){
+  // Упрощённая incremental-модель: в режиме «прибыль» все потоки проекта считаются налогово-дедуцируемыми.
+  const afterTax=1-taxPct/100;
+  const hireNet=hire*afterTax;
+  const cumulative=[-hireNet], discounted=[-hireNet], outputs=[];
+  let pp=null,dpp=null,totalRevenue=0,totalCost=0,totalAfterTaxMargin=0,npv=-hireNet;
+  for(let month=1;month<=36;month++){
+    const coefficient=ramp>0?Math.min(1,month/ramp):1;
+    const output=revenue*coefficient;
+    const margin=output-monthlyCost;
+    const cf=margin*afterTax;
+    const discountFactor=Math.pow(1+discount/100,month/12);
+    cumulative[month]=cumulative[month-1]+cf;
+    discounted[month]=discounted[month-1]+cf/discountFactor;
+    npv+=cf/discountFactor;
+    if(pp===null&&cumulative[month]>=0)pp=month;
+    if(dpp===null&&discounted[month]>=0)dpp=month;
+    outputs.push(output);totalRevenue+=output;totalCost+=monthlyCost;totalAfterTaxMargin+=cf;
+  }
+  const investedAfterTax=(hire+totalCost)*afterTax;
+  const netProject=cumulative[36];
+  return {cumulative,discounted,pp,dpp,npv,totalRevenue,totalCost:hire+totalCost,netProject,investedAfterTax,roi:investedAfterTax>0?netProject/investedAfterTax*100:0,margin:revenue-monthlyCost};
+}
+
+function onParams(){syncYears();if(DATA)renderAll();}
+function resetParams(){
+  const defaults={pInf:'7.82',pGr:'4.5',pRev:'450000',pRamp:'3',pHire:'',pDisc:'16',pTax:'25',pInj:'0.2',pYear:''};
+  for(const [id,value] of Object.entries(defaults))document.getElementById(id).value=value;
+  onParams();
+}
+function syncYears(){
+  const year=pYear(),el=document.getElementById('heroYears');
+  if(el)el.textContent=(year-1)+' — '+year+' — '+(year+1);
+  document.title='Живой дашборд вакансий и налогов ('+(year-1)+'–'+(year+1)+')';
+}
+function vtag(v){return v.year<((DATA&&DATA.hist&&DATA.hist.year)||new Date().getFullYear())?`<span class="vtag arch">архив ${v.year}</span>`:`<span class="vtag now">${v.year}</span>`;}
+function sec(title){return `<tr class="sec"><td colspan="4">${title}</td></tr>`;}
+function row(label,values,cls=''){return `<tr class="${cls}"><td>${label}</td>${values.map(v=>`<td class="r">${v}</td>`).join('')}</tr>`;}
+
+function renderAll(){
+  syncYears();
+  if(!DATA)return;
+  const d=DATA,selV=SEL_KEY!==null?d.links.find(v=>v.key===SEL_KEY):null;
+  const base=selV?selV.sal:d.s[1];
+  const Y0=pYear()-1,Y1=pYear(),Y2=pYear()+1;
+  const f1=1+pInf()/100,fg=1+pGr()/100;
+  INF[1]=f1;INF[2]=f1*f1;
+  const h=d.hist||{year:new Date().getFullYear(),past_n:0,past_med:0,now_n:0,now_med:0};
+  const hasArch=h.past_n>0&&h.now_n>0&&h.past_med>0&&h.now_med>0;
+  const sArr=hasArch?[Math.round(base*h.past_med/h.now_med),base,Math.round(base*fg)]:[Math.round(base/(1+WAGE_G_HIST/100)),base,Math.round(base*fg)];
+  const y=sArr.map((salary,i)=>calc(salary,Y0+i));
+  const mode=selV?`по выбранной вакансии «${esc(selV.title)}»`:d.salaryFallback?'по условной базе 100 000 ₽ — API не вернул зарплаты':d.base?'по тестовой базе 100 000 ₽':`по рынку ${h.year} года — ${d.count} вакансий`;
+  const d26=y[0].mNet>0?(y[1].mNet/y[0].mNet-1)*100:0;
+  const d27=y[0].mNet>0?(y[2].mNet/y[0].mNet-1)*100:0;
+  const tot3=y[0].net+y[1].net+y[2].net;
+  const kpis=[
+    {t:yLab(0)+(hasArch?' (архив рынка)':' (оценка)'),v:f(y[0].mNet)+'/мес.',s:f(y[0].net)+' на руки за год'},
+    {t:yLab(1)+(selV?' (выбранная вакансия)':' (база модели)'),v:f(y[1].mNet)+'/мес.',s:sgn(d26)+' к '+(pYear()-1)+' г. ('+f(Math.abs(y[1].mNet-y[0].mNet))+')'},
+    {t:yLab(2)+' (прогноз +'+gp()+ '%)',v:f(y[2].mNet)+'/мес.',s:sgn(d27)+' к '+(pYear()-1)+' г. ('+f(Math.abs(y[2].mNet-y[0].mNet))+')'},
+    {t:'На руки за 3 года',v:f(tot3),s:'суммарно за три модельных года'}
+  ];
+  const bars=y.map((x,i)=>{
+    const netP=x.cost>0?x.net/x.cost*100:0,taxP=x.cost>0?x.tax/x.cost*100:0;
+    return `<div class="bar-row"><div><b>${yLab(i)}</b> (оклад ${f(sArr[i])})</div><div class="track" title="На руки ${pc(netP)}, НДФЛ и взносы ${pc(taxP)}"><div class="b-net" style="width:${Math.max(0,Math.min(100,netP))}%">${pc(netP)} (${mln(x.net)})</div><div class="b-tax" style="width:${Math.max(0,Math.min(100,taxP))}%">${pc(taxP)}</div></div><div class="r"><b>${f(x.cost)}</b></div></div>`;
+  }).join('');
+  const banner=selV
+    ?`<div class="selbar">📌 Расчёт по одной вакансии: <b>${esc(selV.title)}</b> — ${esc(selV.comp)} • ${esc(selV.reg)} • ЗП <b>${f(selV.sal)}</b><button type="button" onclick="toMedian()">← Вернуться к медиане (${d.count} вак.)</button></div>`
+    :d.salaryFallback
+      ?`<div class="hintbar">⚠️ В загруженных вакансиях нет указанной зарплаты. Для непрерывной работы интерфейса использована условная база 100 000 ₽ — расчёты ниже не являются рыночной оценкой. Увеличьте лимит, загрузите ещё страницу или измените запрос.</div>`
+      :`<div class="hintbar">💡 Кликните по вакансии ниже — зарплата на руки, налоги, стоимость работодателя и окупаемость пересчитаются по ней. Сейчас: ${d.base?'демо-база':`медиана ${d.count} вакансий`}.</div>`;
+
+  const prevYear=h.year-1;
+  let histCard='';
+  if(h.now_n>0){
+    histCard=`<div class="sect-head">📊 Рынок вакансий — предложения GROSS, до НДФЛ</div><div class="kpis">
+      ${h.past_n?`<div class="kpi"><small>${prevYear} и ранее — архив</small><b>${f(h.past_med)}/мес.</b><span>медиана ${h.past_n} объявлений</span></div>`:''}
+      <div class="kpi"><small>${h.year} — самый свежий год в выборке</small><b>${f(h.now_med)}/мес.</b><span>${h.now_n} вакансий • в ценах ${prevYear} г.: ${f(h.now_med/f1)}/мес.</span></div>
+      <div class="kpi"><small>${h.year+1} — сценарный прогноз</small><b>${f(h.now_med*fg)}/мес.</b><span>рост предложения +${gp()}% от свежего рынка</span></div>
+    </div>${h.past_n?`<div class="note" style="margin:0 0 16px">Медиана объявлений ${h.year}: ${f(h.now_med)} против ${f(h.past_med)} в архиве (${prevYear} и ранее): ${sgn((h.now_med/h.past_med-1)*100)} номинально. Приведение к ценам архива использует инфляцию ${pc(pInf())}.</div>`:`<div class="note" style="margin:0 0 16px">Архивных объявлений в загруженных страницах нет. Для сравнения с прошлым годом используется оценка, а не историческая вакансия.</div>`}`;
+  }else{
+    histCard=`<div class="hintbar">В загруженной выборке пока нет вакансий с указанной зарплатой. Загрузите ещё страницу, увеличьте лимит или измените запрос.</div>`;
+  }
+
+  const monthlyEmployerCost=y[1].cost/12;
+  const hireCost=pHire(base);
+  const ec=econCalc(monthlyEmployerCost,pRev(),pRamp(),hireCost,pDisc(),pTax());
+  const cfMax=Math.max(1,...ec.cumulative.map(v=>Math.abs(v)));
+  const cfCols=ec.cumulative.map((v,k)=>`<div class="cfcol" title="Месяц ${k}: ${f(v)}"><i class="${v>=0?'pos':'neg'}" style="height:${Math.abs(v)/cfMax*50}%"></i></div>`).join('');
+  const cfLabels=ec.cumulative.map((v,k)=>`<span>${k===0?'найм':(k%6===0?k:'')}</span>`).join('');
+  const vacNote=selV&&selV.date?` Вакансия опубликована ${esc(selV.date)}; окупаемость считается с условной даты найма, а не с даты объявления.`:'';
+  const econCard=`<div class="card"><h2>Экономика найма: окупаемость — ${mode}</h2><div class="kpis">
+    <div class="kpi"><small>Простая окупаемость (PP)</small><b>${ec.pp?ec.pp+' мес.':'> 36 мес.'}</b><span>${ec.pp?'накопленный поток стал ≥ 0':'за 36 месяцев не окупается'}</span></div>
+    <div class="kpi"><small>Окупаемость с дисконтом (DPP)</small><b>${ec.dpp?ec.dpp+' мес.':'> 36 мес.'}</b><span>дисконт ${pc(pDisc())} годовых</span></div>
+    <div class="kpi"><small>NPV за 36 месяцев</small><b>${f(ec.npv)}</b><span>после выбранного налогового режима</span></div>
+    <div class="kpi"><small>ROI за 36 месяцев</small><b>${pc(ec.roi)}</b><span>чистый проектный результат / затраты после налога</span></div>
+    <div class="kpi"><small>Вклад-маржа при полной выработке</small><b>${f(ec.margin)}/мес.</b><span>выработка ${f(pRev())} − полная стоимость ${f(monthlyEmployerCost)}${ec.margin<=0?'; выработка не покрывает сотрудника':''}</span></div>
+  </div><div class="cfwrap">${cfCols}</div><div class="cflbls">${cfLabels}</div>
+  <details class="note"><summary>Как считается окупаемость и налоговый щит</summary><div style="margin-top:8px">Месячный поток = выручка сотрудника с коэффициентом разгона минус полная стоимость работодателя (gross + страховые взносы). Разгон N месяцев означает N/ N выработки к концу N-го месяца: при 3 месяцах — 33%, 67%, 100%. При режиме «есть прибыль» все расходы проекта считаются уменьшающими налогооблагаемую прибыль, поэтому денежный поток умножается на (1 − 25%); для убыточной компании/УСН щит отключён. Это сценарная оценка: фактический налог зависит от общей налоговой базы и возможности учесть расходы. PP/DPP — месяц возврата первоначальных затрат; NPV дисконтирует потоки; ROI — результат проекта после налога, делённый на расходы после налога за 36 месяцев. ${vacNote}</div></details></div>`;
+
+  const wedge=y[1].cost>0?y[1].tax/y[1].cost*100:0;
+  const wedgeVat=y[1].cost>0?(y[1].tax+y[1].net*22/122)/y[1].cost*100:0;
+  const wedgeCard=`<div class="card"><h2>Налоговый клин — ${mode}</h2><div class="kpis">
+    <div class="kpi"><small>НДФЛ + взносы</small><b>${pc(wedge)}</b><span>от полной стоимости работодателя ${f(y[1].cost)}/год</span></div>
+    <div class="kpi"><small>Плюс НДС при расходовании net</small><b>${pc(wedgeVat)}</b><span>условно, если весь net тратится на товары со ставкой 22%</span></div>
+    <div class="kpi"><small>НДФЛ</small><b>13–22%</b><span>ступени: 2,4 / 5 / 20 / 50 млн ₽ в год</span></div>
+    <div class="kpi"><small>Травматизм</small><b>${pc(pInj())}</b><span>параметр модели; тариф работодателя уточняется в СФР</span></div>
+  </div><details class="note"><summary>Ограничения налоговой оценки</summary><div style="margin-top:8px">НДФЛ посчитан по пятиступенчатой шкале для основного вида зарплатного дохода; другие доходы, вычеты, районные особенности и специальные категории не учтены. Страховые взносы — общий тариф 30% до единой предельной базы и 15,1% сверх неё, плюс введённая вручную ставка травматизма. Для 2025/2026/2027 годов используются опубликованные базы ${f(LIM[2025])}, ${f(LIM[2026])} и ${f(LIM[2027])} ₽. Для иных лет ближайшая известная база используется только как сценарное допущение. НДС ${pc(22)} — отдельная оценка потребления, не налог на зарплату.</div></details></div>`;
+
+  const tbl=sec('1. Структура дохода (gross и net)')
+    +row('Месячный оклад (gross)',y.map(x=>f2(x.s)))
+    +row('Отпускные за 28 дней (справочно; входят в годовой доход)',y.map(x=>f2(x.vac)))
+    +row('Всего начислено за год (12 окладов gross)',y.map(x=>f2(x.g)),'b')
+    +row('Удержанный НДФЛ (13–22%)',y.map(x=>f2(x.ndfl)))
+    +row('Итого на руки за год (net)',y.map(x=>f2(x.net)),'b')
+    +row('СРЕДНЯЯ В МЕСЯЦ НА РУКИ',y.map(x=>f2(x.mNet)),'grn')
+    +row('Реальная ЗП в ценах '+(pYear()-1)+' г.',y.map(x=>'<b>'+f(x.realNet)+'</b>'))
+    +sec('2. Налоги и полная стоимость работодателя')
+    +row('Страховые взносы работодателя',y.map(x=>f2(x.vzn)))
+    +row('Всего налогов и взносов (НДФЛ + взносы)',y.map(x=>f2(x.tax)+' ('+pc(x.cost>0?x.tax/x.cost*100:0)+')'),'red')
+    +row('Полная стоимость сотрудника для компании',y.map(x=>f2(x.cost)),'b')
+    +sec('3. Валютный эквивалент (средняя net в месяц; справочно)')
+    +row('В долларах США',y.map((x,i)=>Math.round(x.mNet/USD[i]).toLocaleString('ru-RU')+' $'))
+    +row('В евро',y.map((x,i)=>Math.round(x.mNet/EUR[i]).toLocaleString('ru-RU')+' €'));
+
+  let listNote='';
+  if(STALE_NOTE)listNote+=`<div class="note status-warn" style="margin-bottom:8px">${esc(STALE_NOTE)}</div>`;
+  if(FETCH_ERROR)listNote+=`<div class="note status-warn" style="margin-bottom:8px"><b>Не удалось обновить рынок вакансий.</b><br>${esc(FETCH_ERROR)}<br><b>Ниже показана только демо-база модели, не рыночная статистика.</b> Повторите запрос позже.</div>`;
+  else if(d.base&&!STALE_NOTE)listNote+=`<div class="note status-warn" style="margin-bottom:8px">Пока показана демо-база 100 000 ₽. Рыночные данные ещё не загружены — нажмите «Проверить вакансию» или выберите профессию.</div>`;
+  else if(d.oldOnly)listNote=`<div class="note status-warn" style="margin-bottom:8px">В выборке нет объявлений за ${new Date().getFullYear()} год. Показаны самые свежие доступные объявления за ${h.year} год; не воспринимайте их как текущие предложения.</div>`;
+  if(d.city&&d.matched===0&&!d.base)listNote+=`<div class="note status-warn" style="margin-bottom:8px">По фильтру «${esc(d.city)}» совпадений среди ${d.fetched} загруженных записей нет. Загрузите следующую страницу или нажмите «Все города».</div>`;
+  if(d.salaryFallback&&d.matched>0)listNote+=`<div class="note status-warn" style="margin-bottom:8px">Найдено ${d.matched} вакансий, но в них не указана зарплата. 100 000 ₽ — только техническая база для расчёта, а не зарплата рынка.</div>`;
+  if(d.count===0&&d.paid>0&&!d.base)listNote+=`<div class="note status-warn" style="margin-bottom:8px">В выборке есть зарплаты, но не сформировалась группа объявлений с датой публикации. Проверьте даты или загрузите следующую страницу.</div>`;
+  const apiInfo=d.base?'Данные рынка не загружены':`API: ${d.fetched}${d.totalAvailable!==null?' из '+d.totalAvailable.toLocaleString('ru-RU'):''} • после фильтра: ${d.matched} • с зарплатой: ${d.paid} • в медиане: ${d.count} • запросы: ${d.pagesLoaded} × ${d.requestedLimit}`;
+  const pageErrorNote=PAGE_ERROR?`<div class="note status-warn" style="margin-bottom:8px">Не удалось загрузить следующую страницу: ${esc(PAGE_ERROR)}. Уже полученные данные сохранены. Повторите загрузку кнопкой ниже.</div>`:'';
+  const loadMore=d.hasMore?`<div class="loadmore-wrap"><button id="loadMoreBtn" class="loadmore" type="button" onclick="loadMore()">Загрузить ещё ${d.requestedLimit} вакансий</button><span class="hint">Следующая страница: offset=${d.nextOffset}</span></div>`:`<div class="api-meta">${d.fetched>=10000?'Достигнут предел API: не более 10 000 записей в выборке.':(d.totalAvailable!==null&&d.fetched>=d.totalAvailable?'Все доступные записи выбранного запроса загружены.':'Больше страниц по этому запросу API не сообщил.')}</div>`;
+  const list=d.links.length?`<div class="vac-actions"><button type="button" onclick="downloadCSV()">⇩ Скачать CSV</button><button type="button" onclick="toMedian()">Сбросить выбор вакансии</button></div><div class="vlist">${d.links.map((v,i)=>`<div class="vrow${selV&&selV.key===v.key?' sel':''}" data-vac-key="${esc(v.key)}" role="button" tabindex="0" aria-label="Рассчитать по вакансии ${esc(v.title)}"><div><span class="vnum">#${i+1}</span><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(v.title)}</a>${vtag(v)}<div class="vmeta">${esc(v.comp)} • ${esc(v.reg)}${v.loc?' • '+esc(v.loc):''} • ${esc(v.date||'дата не указана')}</div></div><div><div class="vsal">${f(v.sal)}</div><div class="vpick">${selV&&selV.key===v.key?'✓ считается':'рассчитать →'}</div></div></div>`).join('')}</div>`:`<div class="empty-state">${d.base?'Вакансии ещё не запрашивались.':`${d.matched===0?'Нет совпадений по указанному месту среди загруженных записей.':`Найдено ${d.matched} вакансий, но в загруженных объявлениях не указана зарплата.`} Измените фильтр или загрузите следующую страницу.`}</div>`;
+
+  const details=`<details class="note"><summary>Источники и методика</summary><div style="margin-top:8px">Вакансии: автономный запрос из этого HTML-файла к открытому API портала «Работа России», без Python и локального сервера. Официальная документация указывает HTTP GET. Сначала пробуется прямой HTTP-запрос с ожиданием до 45 секунд; если браузер блокирует его политикой CORS или соединение не проходит, используется резервный публичный CORS-маршрут cors.dev. У него нет ключа для обычных GET-запросов, но собственный срок ожидания ограничен 30 секундами, поэтому он не гарантирует завершение особо медленного запроса. Для офлайн-режима браузер хранит последний успешный срез до 7 дней, если localStorage доступен; иначе показывается демо-база 100 000 ₽ с явной пометкой, а не выдуманные вакансии. Документация API: максимум 100 записей на страницу; параметр limit задаётся ровно выбранным значением (5/10/25/50/100). Первая страница запрашивается без offset; следующие — с offset=1, 2, 3… (индекс страницы, используемый текущей реализацией). Общий объём API ограничен 10 000 записями. API документирует отдельный маршрут по коду субъекта РФ, но не отдельный параметр города: поэтому город сейчас фильтруется по фактическому адресу/региону уже загруженных записей. Чтобы получить больше совпадений, загрузите следующую страницу. Медиана считается по зарплатам опубликованных вакансий самого свежего года в выборке. Прогноз — сценарий, а не прогноз государственного органа. Годовой gross = 12 месячных окладов; отпускные показаны справочно и повторно не добавляются к годовому доходу. Курсы валют справочные: ${Y0} г. — 83,21 ₽/$ и 93,15 ₽/€, ${Y1}–${Y2} гг. — 82,33 ₽/$ и 88,0125 ₽/€ (значения в исходном шаблоне; пользователь может учитывать это как ориентир). Налоговые формулы — приближение для общего режима и стандартного зарплатного дохода.</div><div style="margin-top:8px">Официальные источники: <a href="https://web-szn-demo01.k8s.trudvsem.ru/opendata/api" target="_blank" rel="noopener noreferrer">документация API «Работа России»</a>; <a href="https://www.nalog.gov.ru/rn64/news/activities_fts/16654690/" target="_blank" rel="noopener noreferrer">шкала НДФЛ ФНС</a>; <a href="https://www.nalog.gov.ru/rn77/news/activities_fts/15381695/" target="_blank" rel="noopener noreferrer">база взносов 2025</a>; <a href="https://www.nalog.gov.ru/rn77/news/activities_fts/16577139/" target="_blank" rel="noopener noreferrer">база взносов 2026</a>; <a href="https://www.nalog.gov.ru/rn77/news/activities_fts/16681372/" target="_blank" rel="noopener noreferrer">база взносов 2027</a>; <a href="https://www.nalog.gov.ru/create_business/ul/in_progress/profit_tax/step3/" target="_blank" rel="noopener noreferrer">налог на прибыль</a>; <a href="https://www.nalog.gov.ru/rn77/promo/new2026/" target="_blank" rel="noopener noreferrer">налоговые изменения 2026 года</a>.</div></details>`;
+
+  document.getElementById('app').innerHTML=`${banner}<div class="api-meta"><span class="api-pill">${esc(apiInfo)}</span>${d.city?`<span class="api-pill">Фильтр места: ${esc(d.city)}</span>`:''}<span class="api-pill">Лимит страницы: ${d.requestedLimit||PAGE_SIZE}</span></div><div class="cols"><div class="col"><div class="sect-head">💰 Зарплата НА РУКИ / NET — после НДФЛ</div><div class="kpis">${kpis.map(k=>`<div class="kpi"><small>${k.t}</small><b>${k.v}</b><span>${k.s}</span></div>`).join('')}</div><div class="card"><h2>Из чего состоит полная стоимость труда — ${mode}</h2>${bars}</div>${histCard}<div class="card"><h2>Сводная таблица за три модельных года — ${mode}</h2><div class="twrap"><table><thead><tr><th>Показатель</th><th class="r">${yLab(0)}</th><th class="r">${yLab(1)}</th><th class="r">${yLab(2)}</th></tr></thead><tbody>${tbl}</tbody></table></div>${details}</div></div><div class="col">${econCard}${wedgeCard}<div class="card"><h2>Вакансии — ${esc(current)}${d.city?' • '+esc(d.city):''}</h2><div class="api-meta">${esc(apiInfo)}</div>${listNote}${pageErrorNote}${list}${loadMore}</div></div></div>`;
+}
+
+function renderBBadge(){
+  const b=document.getElementById('bbadge');
+  if(!b)return;
+  if(!LAST_SRC){b.style.display='none';return;}
+  b.style.display='block';
+  if(LAST_SRC==='error'){
+    b.className='note status-warn';b.textContent='API не ответил. Показана только демо-модель; вакансии не загружены.';return;
+  }
+  const when=LAST_FETCHED_AT?new Date(LAST_FETCHED_AT).toLocaleString('ru-RU'):'время неизвестно';
+  if(LAST_SRC==='cache-stale'){b.className='note status-warn';b.textContent='Офлайн-кэш: показан последний сохранённый срез • получено '+when+'. Данные могут устареть.';return;}
+  b.className='note '+(LAST_SRC==='cache'?'status-warn':'status-ok');
+  b.textContent=(LAST_SRC==='cache'?'Кэшированные данные':'Источник данных: '+LAST_SRC)+' • получено '+when+'. Свежий кэш живёт 5 минут; кнопка «Живые данные» запрашивает обновление.';
+}
+function downloadCSV(){
+  if(!DATA||!DATA.links.length)return;
+  const rows=[['Вакансия','Работодатель','Регион','Адрес','Зарплата gross ₽/мес','Дата','Ссылка'],...DATA.links.map(v=>[v.title,v.comp,v.reg,v.loc,v.sal,v.date,v.url])];
+  const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='vacancies_'+current.replace(/[^\p{L}\p{N}-]+/gu,'_')+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+// Делегирование событий: карточки вакансий доступны мышью и клавиатурой.
+document.getElementById('chips').addEventListener('click',e=>{const t=e.target.closest('.chip');if(t)selectRole(t.dataset.name);});
+document.getElementById('app').addEventListener('click',e=>{const row=e.target.closest('.vrow[data-vac-key]');if(row&&!e.target.closest('a'))pickVac(row.dataset.vacKey);});
+document.getElementById('app').addEventListener('keydown',e=>{const row=e.target.closest('.vrow[data-vac-key]');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickVac(row.dataset.vacKey);}});
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchCustom();}});
+
+drawChips();
+(function baseStart(){
+  const year=new Date().getFullYear();
+  DATA={name:'Демо-база',count:0,city:'',s:[Math.round(100000/1.0782),100000,Math.round(100000*1.045)],links:[],hist:{year,past_n:0,past_med:0,now_n:0,now_med:0},fetched:0,paid:0,totalAvailable:null,requestedLimit:PAGE_SIZE,pagesLoaded:0,nextOffset:1,hasMore:false,base:true};
+  renderAll();
+})();
+</script></body></html>
